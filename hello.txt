@@ -1,0 +1,250 @@
+I’ll trace the GET from each wizard route through the guard/service and compare only the read-only current diff against `develop` to determine when it was introduced.
+
+Read , line 1 to the end
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\GP.UI\\src\\app\\utility\\program-registration.guard.ts",
+  "view_range": [
+    1,
+    -1
+  ]
+}
+
+Read , lines 105 to 135
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\GP.UI\\src\\app\\services\\government.service.ts",
+  "view_range": [
+    105,
+    135
+  ]
+}
+
+Search for `ProgramRegistrationGuard|canActivate.*Program|governmentService\.getGovernmen...`
+
+Search for `ProgramRegistrationGuard|programs/electricAggregation|programs/electricMunici...`
+
+Ran terminal command: git --no-pager diff -U5 -- src/app/app-routing.module.ts src/app/utility/program-registration.guard.ts src/app/services/government.service.ts src/app/programs/electricAggregation src/app/programs/electricMunicipalTax src/app/programs/gasMunicipalTax
+
+Find files matching `src/app/programs/*/**/*component.ts`
+
+The request is coming from the new per-route guard: every wizard step activation calls `GovernmentService.getGovernment(...)`. I’m now comparing the baseline route definitions and checking component-level fallback calls to distinguish the single guard request from any duplicate request on step 5.
+
+Ran terminal command: git --no-pager status --short; git --no-pager diff HEAD -- src/app/app-routing.module.ts src/app/utility/program-registration.guard.ts; git --no-pager diff --cached HEAD -- src/app/app-routing.module.ts src/app/utility/program-registration.guard.ts
+
+Ran terminal command: git --no-pager show develop:src/app/app-routing.module.ts | Select-String -Pattern 'programs/electricAggregation/(authorizing|timeline|submit|electric-aggregation-acknowledgements|electric-aggregation-instructions)' -Context 0,5
+
+Search for `getGovernment\(|getGovernment\(|SetGovernment|getGovernmentId|getGovernment\(...`
+
+Read , lines 20 to 45
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\GP.UI\\src\\app\\services\\common.service.ts",
+  "view_range": [
+    20,
+    45
+  ]
+}
+
+Read , lines 35 to 110
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\GP.UI\\src\\app\\programs\\electricAggregation\\authorizing-legal-action\\authorizing-legal-action.component.ts",
+  "view_range": [
+    35,
+    110
+  ]
+}
+
+Read , lines 25 to 100
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\GP.UI\\src\\app\\programs\\electricAggregation\\timeline\\timeline.component.ts",
+  "view_range": [
+    25,
+    100
+  ]
+}
+
+Read , lines 15 to 55
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\GP.UI\\src\\app\\programs\\electricAggregation\\electric-aggregation-instructions\\electric-aggregation-instructions.component.ts",
+  "view_range": [
+    15,
+    55
+  ]
+}
+
+Read , lines 40 to 100
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\GP.UI\\src\\app\\programs\\electricAggregation\\submit\\submit.component.ts",
+  "view_range": [
+    40,
+    100
+  ]
+}
+
+Read Terminal
+Completed with input: {
+  "shellId": "baseline-routes",
+  "delay": 10
+}
+
+Search for `ProgramRegistrationGuard|getGovernment\(governmentID|canActivate: \[AuthGuard`
+
+Read , lines 418 to 555
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\GP.UI\\src\\app\\app-routing.module.ts",
+  "view_range": [
+    418,
+    555
+  ]
+}
+
+Read , lines 50 to 85
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\GP.UI\\src\\app\\programs\\electricMunicipalTax\\electric-mut-submit\\electric-mut-submit.component.ts",
+  "view_range": [
+    50,
+    85
+  ]
+}
+
+Read , lines 50 to 82
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\GP.UI\\src\\app\\programs\\gasMunicipalTax\\gas-mut-submit\\gas-mut-submit.component.ts",
+  "view_range": [
+    50,
+    82
+  ]
+}
+
+Read , lines 1 to 70
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\GP.UI\\src\\app\\models\\government.ts",
+  "view_range": [
+    1,
+    70
+  ]
+}
+
+Read , lines 110 to 125
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\GP.UI\\src\\app\\services\\government.service.ts",
+  "view_range": [
+    110,
+    125
+  ]
+}
+
+## 1. Where the GET is sent
+
+The request is produced by:
+
+- `government.service.ts:115` — `GovernmentService.getGovernment(id, refresh)`
+- The actual request is at `government.service.ts:118`:
+
+```ts
+this._http.get(`government-portal-e/governments/` + id)
+```
+
+Call chain:
+
+1. Next, Back, browser navigation, or stepper `[routerLink]` changes route.
+2. The shared stepper uses the step path as a RouterLink in `progress-bar.component.html:4`.
+3. Each Electric Aggregation wizard route has `ProgramRegistrationGuard`:
+   - Step 2: `app-routing.module.ts:423`
+   - Step 3: `app-routing.module.ts:432`
+   - Step 5: `app-routing.module.ts:446`
+   - Step 4: `app-routing.module.ts:457`
+   - Step 1: `app-routing.module.ts:467`
+4. `ProgramRegistrationGuard.canActivate()` calls:
+   `program-registration.guard.ts:59`
+
+```ts
+this.governmentService.getGovernment(governmentID, true)
+```
+
+5. The interceptor prefixes the environment API URL, resulting in `https://uat.ameren.io/...` for QA.
+
+There is no resolver or explicit stepper click handler making this call.
+
+## 2. Why it runs every time
+
+`canActivate` runs for every route activation, including:
+
+- Next
+- Back
+- Stepper click
+- Reload
+- Browser Back/Forward
+
+The `HttpClient` observable is newly created and subscribed on every guard execution. `GovernmentService` has no cache despite accepting a `refresh` argument; `refresh` is currently unused at `government.service.ts:115`.
+
+The guard overwrites the shared government `BehaviorSubject` every time at `program-registration.guard.ts:123`.
+
+## 3. New or old
+
+It was introduced by the recent wizard work.
+
+The baseline `develop` routes used only:
+
+```ts
+canActivate: [AuthGuard]
+```
+
+The current diff adds `ProgramRegistrationGuard` to all wizard registration routes and adds the guard implementation containing `getGovernment(...)`.
+
+Previously, component-level government fetches existed only in specific components such as Submit/Summary and only when their local context was missing. They were not executed by a guard on every step navigation.
+
+## 4. How the response is used
+
+The guard reads:
+
+- `governmentID` — validates it matches the requested registration.
+- `electricAggregationProgramID`
+- `electricMunitaxProgramID`
+- `gasMuniTaxProgramID`
+- `govType`
+
+These checks are in `program-registration.guard.ts:75` through `program-registration.guard.ts:163`.
+
+The result is then stored in `CommonService.Government`. Wizard components primarily use it to determine create versus edit mode, especially:
+
+- `governmentObj.electricAggregationProgramID`
+- corresponding municipal-tax program IDs
+
+The wizard does **not** need a fresh government request on every step. These properties change only when a registration is successfully created or when the user enters a different government.
+
+## 5. Other program wizards
+
+All three program wizards currently found under `programs/` have the same behavior:
+
+- Electric Aggregation
+- Electric Municipal Tax
+- Gas Municipal Tax
+
+Their guarded routes are at `app-routing.module.ts:486`, `app-routing.module.ts:521`, and subsequent route declarations.
+
+There is not a fourth program directory/wizard under `programs/` in this repository. Government Registration and Third-Party Registration use other flows and do not use `ProgramRegistrationGuard`, so they do not make this repeated government GET.
+
+## 6. Options
+
+- **Cache in `ProgramRegistrationService`**
+  - Load government once and reuse it for the registration ID/program.
+  - Best match for a single registration session.
+  - Invalidate when starting a different registration or after successful submit.
+  - Risk: stale program status if another process changes it mid-wizard.
+
+- **Load once on step 1**
+  - Store the verified `Government` in the existing in-memory wizard state.
+  - Later guards use the cached value and only fetch after refresh or missing state.
+  - Small and understandable.
+  - A refresh on steps 2–5 intentionally resets state, so fetching once on redirected step 1 is acceptable.
+
+- **Cache by government ID in `GovernmentService`**
+  - More broadly useful than the wizard guard.
+  - Prefer a map keyed by ID rather than one global value.
+  - Needs clear invalidation rules after dashboard refreshes, edits, registration completion, or logout.
+
+- **`shareReplay`**
+  - Useful for deduplicating concurrent subscriptions.
+  - A single shared/replayed observable alone would not solve every sequential route navigation unless it is retained by key and invalidated appropriately.
+  - Could otherwise retain stale government data indefinitely.
+
+No files or code were changed during this investigation.
