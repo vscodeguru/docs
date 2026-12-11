@@ -1,250 +1,457 @@
-I’ll trace the GET from each wizard route through the guard/service and compare only the read-only current diff against `develop` to determine when it was introduced.
+I’ll trace EAP and PM security-group definitions, CIDR variables, VPC endpoint/shared-service references, IAM, and ForgeRock environment configuration, then provide a minimal diff and expected plan without editing files.
 
-Read , line 1 to the end
+Read , lines 1 to 240
 Completed with input: {
-  "path": "D:\\Repo\\Portals\\GP.UI\\src\\app\\utility\\program-registration.guard.ts",
+  "path": "D:\\Repo\\Portals\\Authorizer\\EAP\\dpt-app-tf-eap\\app\\api\\sg.tf",
   "view_range": [
     1,
-    -1
+    240
   ]
 }
 
-Read , lines 105 to 135
+Search for `cloudhub_prv_cidrs|ciam_prv_cidrs|security_group|egress|vpce|prefix_list|172\...`
+
+Read , lines 1 to 260
 Completed with input: {
-  "path": "D:\\Repo\\Portals\\GP.UI\\src\\app\\services\\government.service.ts",
+  "path": "D:\\Repo\\Portals\\Authorizer\\PM\\app-tf-property-management\\app\\api\\sg.tf",
   "view_range": [
-    105,
-    135
+    1,
+    260
   ]
 }
 
-Search for `ProgramRegistrationGuard|canActivate.*Program|governmentService\.getGovernmen...`
+Search for `cloudhub_prv_cidrs|ciam_prv_cidrs|security_group|egress|vpce|prefix_list|comm...`
 
-Search for `ProgramRegistrationGuard|programs/electricAggregation|programs/electricMunici...`
+Search for `FR_ENV|MULE_ENV|login\.|ciam|eiam`
 
-Ran terminal command: git --no-pager diff -U5 -- src/app/app-routing.module.ts src/app/utility/program-registration.guard.ts src/app/services/government.service.ts src/app/programs/electricAggregation src/app/programs/electricMunicipalTax src/app/programs/gasMunicipalTax
+Search for `GetSecretValue|PutSecretValue|secretsmanager_policy|KMSActions|FR_ENV|MULE_ENV`
 
-Find files matching `src/app/programs/*/**/*component.ts`
+Search for `GetSecretValue|PutSecretValue|KMSActions|forgerock_token_policy_doc|MULE_ENV|...`
 
-The request is coming from the new per-route guard: every wizard step activation calls `GovernmentService.getGovernment(...)`. I’m now comparing the baseline route definitions and checking component-level fallback calls to distinguish the single guard request from any duplicate request on step 5.
+Search for `common_security_groups|vpc_endpoints|aws_security_group\.authorizer`
 
-Ran terminal command: git --no-pager status --short; git --no-pager diff HEAD -- src/app/app-routing.module.ts src/app/utility/program-registration.guard.ts; git --no-pager diff --cached HEAD -- src/app/app-routing.module.ts src/app/utility/program-registration.guard.ts
+The key PM difference is already visible: most PM Lambdas add a centrally supplied `common_security_groups` list or the `vpc_endpoints` security group. I’m tracing the remote-state source and exact attachment on the PM Secrets Manager Lambdas to avoid guessing what that group permits.
 
-Ran terminal command: git --no-pager show develop:src/app/app-routing.module.ts | Select-String -Pattern 'programs/electricAggregation/(authorizing|timeline|submit|electric-aggregation-acknowledgements|electric-aggregation-instructions)' -Context 0,5
-
-Search for `getGovernment\(|getGovernment\(|SetGovernment|getGovernmentId|getGovernment\(...`
-
-Read , lines 20 to 45
+Read , lines 1 to 35
 Completed with input: {
-  "path": "D:\\Repo\\Portals\\GP.UI\\src\\app\\services\\common.service.ts",
+  "path": "D:\\Repo\\Portals\\Authorizer\\PM\\app-tf-property-management\\app\\api\\data_sources.tf",
   "view_range": [
-    20,
-    45
+    1,
+    35
   ]
 }
 
-Read , lines 35 to 110
+Read , lines 10 to 85
 Completed with input: {
-  "path": "D:\\Repo\\Portals\\GP.UI\\src\\app\\programs\\electricAggregation\\authorizing-legal-action\\authorizing-legal-action.component.ts",
+  "path": "D:\\Repo\\Portals\\Authorizer\\PM\\app-tf-property-management\\app\\api\\lambda_address.tf",
   "view_range": [
-    35,
-    110
-  ]
-}
-
-Read , lines 25 to 100
-Completed with input: {
-  "path": "D:\\Repo\\Portals\\GP.UI\\src\\app\\programs\\electricAggregation\\timeline\\timeline.component.ts",
-  "view_range": [
-    25,
-    100
-  ]
-}
-
-Read , lines 15 to 55
-Completed with input: {
-  "path": "D:\\Repo\\Portals\\GP.UI\\src\\app\\programs\\electricAggregation\\electric-aggregation-instructions\\electric-aggregation-instructions.component.ts",
-  "view_range": [
-    15,
-    55
-  ]
-}
-
-Read , lines 40 to 100
-Completed with input: {
-  "path": "D:\\Repo\\Portals\\GP.UI\\src\\app\\programs\\electricAggregation\\submit\\submit.component.ts",
-  "view_range": [
-    40,
-    100
-  ]
-}
-
-Read Terminal
-Completed with input: {
-  "shellId": "baseline-routes",
-  "delay": 10
-}
-
-Search for `ProgramRegistrationGuard|getGovernment\(governmentID|canActivate: \[AuthGuard`
-
-Read , lines 418 to 555
-Completed with input: {
-  "path": "D:\\Repo\\Portals\\GP.UI\\src\\app\\app-routing.module.ts",
-  "view_range": [
-    418,
-    555
-  ]
-}
-
-Read , lines 50 to 85
-Completed with input: {
-  "path": "D:\\Repo\\Portals\\GP.UI\\src\\app\\programs\\electricMunicipalTax\\electric-mut-submit\\electric-mut-submit.component.ts",
-  "view_range": [
-    50,
+    10,
     85
   ]
 }
 
-Read , lines 50 to 82
+Read , lines 30 to 45
 Completed with input: {
-  "path": "D:\\Repo\\Portals\\GP.UI\\src\\app\\programs\\gasMunicipalTax\\gas-mut-submit\\gas-mut-submit.component.ts",
+  "path": "D:\\Repo\\Portals\\Authorizer\\PM\\app-tf-property-management\\app\\module_apig.tf",
   "view_range": [
-    50,
-    82
+    30,
+    45
+  ]
+}
+
+Read , lines 70 to 95
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\Authorizer\\PM\\app-tf-property-management\\app\\api\\variables.tf",
+  "view_range": [
+    70,
+    95
+  ]
+}
+
+Read , lines 1 to 160
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\Authorizer\\PM\\app-tf-property-management\\app\\data_sources.tf",
+  "view_range": [
+    1,
+    160
+  ]
+}
+
+Search for `terraform_remote_state "containers"|backend|common_security_groups`
+
+Read , lines 1 to 42
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\Authorizer\\EAP\\dpt-app-tf-eap\\app\\api\\lambda_users.tf",
+  "view_range": [
+    1,
+    42
+  ]
+}
+
+Read , lines 1 to 42
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\Authorizer\\EAP\\dpt-app-tf-eap\\app\\api\\lambda_agency.tf",
+  "view_range": [
+    1,
+    42
+  ]
+}
+
+Read , lines 530 to 565
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\Authorizer\\EAP\\dpt-app-tf-eap\\app\\api\\lambda_support.tf",
+  "view_range": [
+    530,
+    565
+  ]
+}
+
+Read , lines 1 to 45
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\Authorizer\\EAP\\dpt-app-tf-eap\\app\\api\\lambda_authorizer.tf",
+  "view_range": [
+    1,
+    45
+  ]
+}
+
+PM does not solve this by adding endpoint CIDRs to `cloudhub` SG; it attaches additional centrally managed security groups to the Lambda. I’ll capture the exact EAP attachments, PM remote-state/common-SG wiring, and the IAM/env gaps for the final comparison.
+
+Read , lines 285 to 320
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\Authorizer\\EAP\\dpt-app-tf-eap\\app\\api\\lambda_users.tf",
+  "view_range": [
+    285,
+    320
   ]
 }
 
 Read , lines 1 to 70
 Completed with input: {
-  "path": "D:\\Repo\\Portals\\GP.UI\\src\\app\\models\\government.ts",
+  "path": "D:\\Repo\\Portals\\Authorizer\\EAP\\dpt-app-tf-eap\\app\\api\\sg.tf",
   "view_range": [
     1,
     70
   ]
 }
 
-Read , lines 110 to 125
+Read , lines 24 to 70
 Completed with input: {
-  "path": "D:\\Repo\\Portals\\GP.UI\\src\\app\\services\\government.service.ts",
+  "path": "D:\\Repo\\Portals\\Authorizer\\PM\\app-tf-property-management\\app\\api\\sg.tf",
   "view_range": [
-    110,
-    125
+    24,
+    70
   ]
 }
 
-## 1. Where the GET is sent
+Read , lines 1 to 18
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\Authorizer\\PM\\app-tf-property-management\\app\\data_sources.tf",
+  "view_range": [
+    1,
+    18
+  ]
+}
 
-The request is produced by:
+Read , lines 25 to 82
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\Authorizer\\PM\\app-tf-property-management\\app\\api\\lambda_address.tf",
+  "view_range": [
+    25,
+    82
+  ]
+}
 
-- `government.service.ts:115` — `GovernmentService.getGovernment(id, refresh)`
-- The actual request is at `government.service.ts:118`:
+Read , lines 18 to 32
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\Authorizer\\EAP\\dpt-app-tf-eap\\app\\api\\data_sources.tf",
+  "view_range": [
+    18,
+    32
+  ]
+}
 
-```ts
-this._http.get(`government-portal-e/governments/` + id)
+Read , lines 145 to 168
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\Authorizer\\PM\\app-tf-property-management\\app\\iam\\iam.tf",
+  "view_range": [
+    145,
+    168
+  ]
+}
+
+Read , lines 35 to 75
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\Authorizer\\EAP\\dpt-app-tf-eap\\app\\iam\\iam.tf",
+  "view_range": [
+    35,
+    75
+  ]
+}
+
+Read , lines 16 to 25
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\Authorizer\\PM\\app-tf-property-management\\dev\\module_app.tf",
+  "view_range": [
+    16,
+    25
+  ]
+}
+
+Read , lines 58 to 68
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\Authorizer\\EAP\\dpt-app-tf-eap\\dev\\module_app.tf",
+  "view_range": [
+    58,
+    68
+  ]
+}
+
+Read , lines 20 to 62
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\Authorizer\\PM\\dpt-pm-api-lambdas\\lambda-modules\\getaddressautosuggest\\src\\index.mjs",
+  "view_range": [
+    20,
+    62
+  ]
+}
+
+Read , lines 15 to 70
+Completed with input: {
+  "path": "D:\\Repo\\Portals\\Authorizer\\EAP\\dpt-eap-api-lambdas\\lambda-modules\\validateagencypin\\src\\index.mjs",
+  "view_range": [
+    15,
+    70
+  ]
+}
+
+## 1. EAP SG definition
+
+EAP’s Lambda SG is created in `EAP sg.tf`.
+
+Its HTTPS egress is:
+
+```hcl
+egress {
+  from_port   = 443
+  to_port     = 443
+  protocol    = "tcp"
+  description = "HTTPS traffic to Cloudhub and Forgerock."
+  cidr_blocks = flatten([
+    var.ciam_prv_cidrs,
+    var.cloudhub_prv_cidrs
+  ])
+}
 ```
 
-Call chain:
+Those CIDRs come from the environment roots:
 
-1. Next, Back, browser navigation, or stepper `[routerLink]` changes route.
-2. The shared stepper uses the step path as a RouterLink in `progress-bar.component.html:4`.
-3. Each Electric Aggregation wizard route has `ProgramRegistrationGuard`:
-   - Step 2: `app-routing.module.ts:423`
-   - Step 3: `app-routing.module.ts:432`
-   - Step 5: `app-routing.module.ts:446`
-   - Step 4: `app-routing.module.ts:457`
-   - Step 1: `app-routing.module.ts:467`
-4. `ProgramRegistrationGuard.canActivate()` calls:
-   `program-registration.guard.ts:59`
+- Dev: `172.27.188/189/212/213.*` and `172.29.0.0/17`
+- QA/Prod: environment-specific CIAM and CloudHub ranges
 
-```ts
-this.governmentService.getGovernment(governmentID, true)
+They do **not** cover the Secrets Manager endpoint IPs `172.27.18.x–172.27.20.x`.
+
+The four Lambdas attach `aws_security_group.cloudhub`; only registration and create-agency additionally attach the CIAM SG. `validateagencypin`, for example, uses only:
+
+```hcl
+security_group_ids = [
+  aws_security_group.cloudhub.id
+]
 ```
 
-5. The interceptor prefixes the environment API URL, resulting in `https://uat.ameren.io/...` for QA.
+See `lambda_users.tf`.
 
-There is no resolver or explicit stepper click handler making this call.
+---
 
-## 2. Why it runs every time
+## 2. How PM reaches Secrets Manager
 
-`canActivate` runs for every route activation, including:
+PM does not add endpoint CIDRs directly to its `cloudhub` SG.
 
-- Next
-- Back
-- Stepper click
-- Reload
-- Browser Back/Forward
+### Centrally managed SGs
 
-The `HttpClient` observable is newly created and subscribed on every guard execution. `GovernmentService` has no cache despite accepting a `refresh` argument; `refresh` is currently unused at `government.service.ts:115`.
+PM reads shared security-group IDs from the container stack remote state:
 
-The guard overwrites the shared government `BehaviorSubject` every time at `program-registration.guard.ts:123`.
+```hcl
+data "terraform_remote_state" "containers" {
+  backend = "s3"
 
-## 3. New or old
-
-It was introduced by the recent wizard work.
-
-The baseline `develop` routes used only:
-
-```ts
-canActivate: [AuthGuard]
+  config = {
+    bucket = "aee-terraform-state-${local.env_non_prd_or_prd}"
+    key    = "${var.env}/aee-container-${local.env_nonprd_or_prd}/container_app.tfstate"
+    region = "us-east-1"
+  }
+}
 ```
 
-The current diff adds `ProgramRegistrationGuard` to all wizard registration routes and adds the guard implementation containing `getGovernment(...)`.
+`PM data_sources.tf`
 
-Previously, component-level government fetches existed only in specific components such as Submit/Summary and only when their local context was missing. They were not executed by a guard on every step navigation.
+Then passes:
 
-## 4. How the response is used
+```hcl
+common_security_groups =
+  data.terraform_remote_state.containers.outputs.common_security_groups
+```
 
-The guard reads:
+`PM module_apig.tf`
 
-- `governmentID` — validates it matches the requested registration.
-- `electricAggregationProgramID`
-- `electricMunitaxProgramID`
-- `gasMuniTaxProgramID`
-- `govType`
+The two PM Lambdas that read/write Secrets Manager attach these shared groups:
 
-These checks are in `program-registration.guard.ts:75` through `program-registration.guard.ts:163`.
+```hcl
+vpc_config = {
+  subnet_ids = var.lambda_subnet_ids
+  security_group_ids = concat(
+    [aws_security_group.cloudhub.id],
+    var.common_security_groups
+  )
+}
+```
 
-The result is then stored in `CommonService.Government`. Wizard components primarily use it to determine create versus edit mode, especially:
+`PM lambda_address.tf`
 
-- `governmentObj.electricAggregationProgramID`
-- corresponding municipal-tax program IDs
+The actual rules behind `common_security_groups` are in the external container Terraform stack, so this repository cannot show their CIDRs.
 
-The wizard does **not** need a fresh government request on every step. These properties change only when a registration is successfully created or when the user enters a different government.
+### Named VPC endpoint SG
 
-## 5. Other program wizards
+PM also exposes:
 
-All three program wizards currently found under `programs/` have the same behavior:
+```hcl
+data "aws_security_group" "vpc_endpoints" {
+  name = var.env == "uat"
+    ? "container-qa-vpc-endpoints-sg"
+    : "container-${var.env}-vpc-endpoints-sg"
+}
+```
 
-- Electric Aggregation
-- Electric Municipal Tax
-- Gas Municipal Tax
+`PM data_sources.tf`
 
-Their guarded routes are at `app-routing.module.ts:486`, `app-routing.module.ts:521`, and subsequent route declarations.
+Many PM Lambdas attach it:
 
-There is not a fourth program directory/wizard under `programs/` in this repository. Government Registration and Third-Party Registration use other flows and do not use `ProgramRegistrationGuard`, so they do not make this repeated government GET.
+```hcl
+security_group_ids = [
+  aws_security_group.cloudhub.id,
+  data.aws_security_group.vpc_endpoints.id
+]
+```
 
-## 6. Options
+PM’s own `cloudhub` SG does not contain a `0.0.0.0/0` rule, prefix list, or endpoint CIDR. Endpoint access comes from additional centrally managed SG attachments.
 
-- **Cache in `ProgramRegistrationService`**
-  - Load government once and reuse it for the registration ID/program.
-  - Best match for a single registration session.
-  - Invalidate when starting a different registration or after successful submit.
-  - Risk: stale program status if another process changes it mid-wizard.
+---
 
-- **Load once on step 1**
-  - Store the verified `Government` in the existing in-memory wizard state.
-  - Later guards use the cached value and only fetch after refresh or missing state.
-  - Small and understandable.
-  - A refresh on steps 2–5 intentionally resets state, so fetching once on redirected step 1 is acceptable.
+## 3. ForgeRock / CIAM access
 
-- **Cache by government ID in `GovernmentService`**
-  - More broadly useful than the wizard guard.
-  - Prefer a map keyed by ID rather than one global value.
-  - Needs clear invalidation rules after dashboard refreshes, edits, registration completion, or logout.
+PM explicitly supplies the ForgeRock hostname:
 
-- **`shareReplay`**
-  - Useful for deduplicating concurrent subscriptions.
-  - A single shared/replayed observable alone would not solve every sequential route navigation unless it is retained by key and invalidated appropriately.
-  - Could otherwise retain stale government data indefinitely.
+```hcl
+ch_env_map = {
+  MULE_ENV = "dev"
+  FR_ENV   = "login.ciam-dev.ece.ameren.com"
+}
+```
 
-No files or code were changed during this investigation.
+`PM dev module_app.tf`
+
+The Lambda uses it:
+
+```js
+const frEnv = process.env.FR_ENV;
+const url =
+  `https://${frEnv}/oauth2/realms/root/realms/ameren/access_token`;
+```
+
+`PM getaddressautosuggest`
+
+EAP currently constructs its ForgeRock hostname from `MULE_ENV`. Its `cloudhub` SG already includes the CIAM subnet ranges on port 443:
+
+```hcl
+cidr_blocks = flatten([
+  var.ciam_prv_cidrs,
+  var.cloudhub_prv_cidrs
+])
+```
+
+Therefore ForgeRock/CIAM HTTPS egress is already configured in EAP. Adding `FR_ENV` would improve consistency but is not needed to fix the timeout.
+
+---
+
+## 4. Missing EAP configuration
+
+| Area | PM | EAP | Result |
+|---|---|---|---|
+| Secrets Manager networking | Attaches common/VPC endpoint SG | No endpoint SG on four functions | **Missing—current blocker** |
+| Routes | TGW route exists | TGW route exists | Verified |
+| NACL | Allows `172.16.0.0/12` | Allows `172.16.0.0/12` | Verified |
+| Secrets Manager IAM | `GetSecretValue` + `PutSecretValue` | Present | OK |
+| KMS IAM | Key-specific permissions | Present | OK |
+| VPC configuration | Present | Present | OK |
+| CIAM networking | CIAM CIDRs on 443 | CIAM CIDRs on 443 | OK |
+| `FR_ENV` | Explicit | Hardcoded from `MULE_ENV` | Not required, but less explicit |
+
+---
+
+## 5. Recommended minimal Terraform diff
+
+EAP already looks up the same named VPC endpoint SG:
+
+```hcl
+data "aws_security_group" "vpc_endpoints" {
+  name = "beep-${var.env}-vpc-endpoints-sg"
+}
+```
+
+`EAP data_sources.tf`
+
+Reuse it for the four migrated Lambdas:
+
+```diff
+ security_group_ids = [
+   aws_security_group.cloudhub.id,
++  data.aws_security_group.vpc_endpoints.id
+ ]
+```
+
+Affected modules:
+
+- `registration_lambda`
+- `createagencyregistration_lambda`
+- `validateagencypin_lambda`
+- `getsystemmessage_lambda`
+
+For functions currently carrying the CIAM SG, append the endpoint SG without removing anything:
+
+```hcl
+security_group_ids = [
+  aws_security_group.cloudhub.id,
+  aws_security_group.authorizer.id,
+  data.aws_security_group.vpc_endpoints.id
+]
+```
+
+This follows PM’s existing pattern, preserves all Mule/ForgeRock rules, and requires no hard-coded endpoint IPs.
+
+No additional IAM diff is needed: the dedicated role already has `GetSecretValue`, `PutSecretValue`, and KMS access.
+
+Do not add `0.0.0.0/0`; PM does not use it.
+
+---
+
+## 6. Expected plan
+
+With only the SG attachments changed, expect four in-place Lambda VPC configuration updates resembling:
+
+```text
+module...aws_lambda_function.lambda_function will be updated in-place
+  ~ vpc_config {
+      ~ security_group_ids = [
+          "sg-0db62337175a72397",
++         "sg-<vpc-endpoints-security-group-id>"
+        ]
+    }
+```
+
+Expected summary:
+
+```text
+Plan: 0 to add, 4 to change, 0 to destroy.
+```
+
+Because these EAP Lambdas use v2.4 direct invocation, this should no longer involve changing `Stable`/`Latest` aliases.
